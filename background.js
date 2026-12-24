@@ -170,6 +170,11 @@
     const lines = [];
     lines.push('题型：' + typeName);
     if (payload.hint) lines.push('课程/平台提示：' + payload.hint);
+    if (payload.avoid && payload.avoid.length) {
+      lines.push(
+        '注意：选项 ' + payload.avoid.join('、') + ' 之前已经被判定为错误，请不要选这些，重新判断后给出其它选项。'
+      );
+    }
     lines.push('题干：' + payload.stem);
     if (payload.mustMulti) {
       lines.push(
@@ -317,6 +322,32 @@
   const cache = new Map();
   const CACHE_MAX = 400;
 
+  /* ------------------------------------------------------------------
+   * 标签页「已开始」状态：点「开始」后新加载的 iframe 要能继承
+   * ------------------------------------------------------------------ */
+  const tabStarted = new Map(); // tabId -> boolean
+
+  function saveTabStarted() {
+    try {
+      if (chrome.storage && chrome.storage.session) {
+        const o = {};
+        tabStarted.forEach((v, k) => {
+          if (v) o[k] = true;
+        });
+        chrome.storage.session.set({ ch_tab_started: o });
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  try {
+    chrome.tabs.onRemoved.addListener((id) => {
+      if (tabStarted.delete(id)) saveTabStarted();
+    });
+  } catch (e) {
+    /* ignore */
+  }
+
   function hashStr(s) {
     let h = 5381;
     for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
@@ -328,6 +359,7 @@
       payload.type,
       payload.stem,
       (payload.options || []).map((o) => o.key + ':' + o.text).join('|'),
+      (payload.avoid || []).join(','),
       settings.apiModel
     ].join('##');
     return hashStr(sig);
@@ -600,6 +632,9 @@
     const lines = [];
     lines.push('题型：' + typeName);
     if (payload.hint) lines.push('课程/平台提示：' + payload.hint);
+    if (payload.avoid && payload.avoid.length) {
+      lines.push('注意：选项 ' + payload.avoid.join('、') + ' 之前已经被判定为错误，请不要选这些。');
+    }
     const keys = (payload.options || []).map((o) => String(o.key).toUpperCase()).filter(Boolean);
     if (keys.length) lines.push('图中选项字母范围：' + keys.join(' / '));
     if (payload.mustMulti) lines.push('这是多选题，绝大多数情况下至少有 2 个正确选项，请给出全部正确项。');
@@ -950,9 +985,42 @@
       return;
     }
 
+    // 子框架启动时询问：这个标签页是不是已经点过「开始」
+    if (msg.type === 'CH_TAB_STATE') {
+      const tabId = sender.tab && sender.tab.id;
+      const reply = (started) => {
+        try {
+          sendResponse({ ok: true, started: !!started });
+        } catch (e) {
+          /* ignore */
+        }
+      };
+      if (tabId == null) {
+        reply(false);
+        return;
+      }
+      if (tabStarted.has(tabId)) {
+        reply(tabStarted.get(tabId));
+        return;
+      }
+      if (chrome.storage && chrome.storage.session) {
+        chrome.storage.session.get(['ch_tab_started'], (o) => {
+          const m = (o && o.ch_tab_started) || {};
+          reply(!!m[tabId]);
+        });
+        return true; // 异步
+      }
+      reply(false);
+      return;
+    }
+
     // 面板按钮 → 广播到当前标签页的所有 frame（含嵌套 iframe）
     if (msg.type === 'CH_BCAST_CMD' && sender.tab && sender.tab.id != null) {
       const tabId = sender.tab.id;
+      // 记住这个标签页是否已开始：后加载的 iframe 会来问
+      if (msg.cmd === 'stop') tabStarted.set(tabId, false);
+      else if (/^(start|solve|round|submit|resume|activate|v-play|v-end)$/.test(msg.cmd || '')) tabStarted.set(tabId, true);
+      saveTabStarted();
       try {
         chrome.tabs.sendMessage(
           tabId,

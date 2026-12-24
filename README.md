@@ -20,7 +20,7 @@ Everything is **manual-start**: nothing is clicked until you press **Start** on 
 
 ## Supported platforms
 
-- Chaoxing (超星) `mooc1.chaoxing.com`, and `mooc-ans` deployments such as `jxpt.bpu.edu.cn`
+- Chaoxing (超星) `mooc1.chaoxing.com`, and `mooc-ans` deployments
 - Generic pages that contain a `<video>` element plus a quiz container
 - Exam and homework pages matched by structure rather than by domain
 
