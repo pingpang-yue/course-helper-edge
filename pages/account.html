@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>课程助手 · 个人主页</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 26px 18px 60px;
+      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0f1319; color: #e2e7ee; font-size: 13px; line-height: 1.7;
+    }
+    .page { max-width: 760px; margin: 0 auto; }
+    .top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .brand { font-size: 15px; font-weight: 600; }
+    .top .sp { flex: 1; }
+    .card {
+      background: #161b23; border: 1px solid #232b37; border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 13.5px; margin: 0 0 12px; font-weight: 600; color: #cfd8e5;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h2 .n {
+      width: 19px; height: 19px; border-radius: 6px; background: #1d3b2d; color: #4ade80;
+      display: grid; place-items: center; font-size: 11px; flex: none;
+    }
+    .hero { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 56px; height: 56px; border-radius: 50%; flex: none;
+      background: #1d3b2d; color: #4ade80; display: grid; place-items: center;
+      font-size: 20px; font-weight: 600; overflow: hidden; border: 1px solid #235c40;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .who { flex: 1; min-width: 0; }
+    .name { font-size: 15px; font-weight: 600; }
+    .sub { color: #8b95a5; font-size: 12px; }
+    .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .field { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .field > label { color: #a9b4c4; font-size: 12.5px; }
+    input[type=text], input[type=password] {
+      width: 100%; padding: 7px 9px; border-radius: 8px; background: #0e1319;
+      border: 1px solid #2a3340; color: #e2e7ee; font-size: 12.5px; outline: none; font-family: inherit;
+    }
+    input:focus { border-color: #17835a; }
+    button {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid #2f3949; background: #1e2632;
+      color: #dbe2ec; cursor: pointer; font-size: 12.5px; white-space: nowrap;
+    }
+    button:hover { background: #27313f; }
+    button.primary { background: #10603f; border-color: #17835a; color: #c9f7e0; }
+    button.primary:hover { background: #12805a; }
+    button.ghost { background: transparent; }
+    button.danger { border-color: #6d2c31; color: #ffd7d7; }
+    .bar { display: flex; gap: 9px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    .msg { font-size: 12px; color: #8b95a5; }
+    .msg.ok { color: #4ade80; }
+    .msg.err { color: #f87171; }
+    .msg.wait { color: #fbbf24; }
+    .note {
+      background: #12181f; border-left: 3px solid #2a3340; border-radius: 0 8px 8px 0;
+      padding: 9px 12px; color: #8b95a5; font-size: 12px; margin-top: 8px;
+    }
+    .kv { display: grid; grid-template-columns: 118px 1fr; gap: 8px 10px; font-size: 12.5px; }
+    .kv .k { color: #a9b4c4; }
+    .kv .v { color: #dbe2ec; }
+    a { color: #4ade80; text-decoration: none; border-bottom: 1px dashed #2f6b4b; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand">课程助手 · 个人主页</div>
+    <span class="sp"></span>
+    <button class="ghost" id="btnOptionsTop">设置</button>
+    <button class="ghost" id="btnClose">关闭</button>
+  </div>
+
+  <div class="card hero">
+    <div class="avatar" id="avatar">课</div>
+    <div class="who">
+      <div class="name" id="accName">未登录</div>
+      <div class="sub" id="accSub">用微信登录，或先在本机留个昵称</div>
+    </div>
+    <div class="acts">
+      <button class="primary" id="btnWechat">微信登录</button>
+      <button class="ghost" id="btnLocalFocus">本机登录</button>
+      <button class="ghost danger" id="btnLogout" hidden>退出登录</button>
+    </div>
+  </div>
+
+  <div class="card" id="wechatCard">
+    <h2><span class="n">1</span>微信登录</h2>
+    <div class="field">
+      <label>AppID</label>
+      <input type="text" id="wxAppId" placeholder="wx 开头，微信开放平台「网站应用」的 AppID" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>授权回调地址</label>
+      <input type="text" id="wxRedirect" placeholder="https://你的域名/wechat/callback" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>换取信息接口</label>
+      <input type="text" id="wxTokenApi" placeholder="https://你的域名/api/wechat/token（POST { code }）" autocomplete="off">
+    </div>
+    <div class="bar">
+      <button class="primary" id="btnSaveWx">保存</button>
+      <button id="btnStartWx">扫码登录</button>
+      <span class="msg" id="wxMsg"></span>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>回调里的 code</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="wxCode" placeholder="扫码后回调地址里 code= 后面那串" autocomplete="off">
+        <button id="btnFinishWx">完成登录</button>
+      </div>
+    </div>
+    <div class="note">
+      微信不允许浏览器扩展直接接收回调，所以分两步：点「扫码登录」在微信页面扫码授权，回调页打开后复制地址里的
+      <b>code</b> 贴到上面，再点「完成登录」。<b>换取信息接口</b>是你自己的服务（微信 Code 换 openid 必须用 AppSecret，
+      只能放服务端，不能写进插件），它接收 <code>{"code":"..."}</code> 并返回 <code>{"nickname","avatar","openid"}</code>。
+      没有服务器也没关系，用下面的「本机登录」即可。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>本机登录</h2>
+    <div class="field">
+      <label>昵称</label>
+      <input type="text" id="localName" placeholder="例如：小王" autocomplete="off">
+    </div>
+    <div class="bar">
+      <button class="primary" id="btnSaveLocal">保存为我的昵称</button>
+      <span class="msg" id="localMsg"></span>
+    </div>
+    <div class="note">只存在这台电脑的浏览器里（chrome.storage.local），不上传任何服务器。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>我的配置</h2>
+    <div class="kv">
+      <div class="k">版本</div><div class="v" id="infoVersion">-</div>
+      <div class="k">服务商</div><div class="v" id="infoProvider">-</div>
+      <div class="k">模型</div><div class="v" id="infoModel">-</div>
+      <div class="k">自动答题</div><div class="v" id="infoQuiz">-</div>
+      <div class="k">自动交卷</div><div class="v" id="infoSubmit">-</div>
+    </div>
+    <div class="bar"><button id="btnOptions">打开设置</button></div>
+  </div>
+
+  <div class="note" style="margin-top:18px">
+    个人主页只做两件事：记住你是谁（昵称/微信），以及一眼看到当前用的模型与开关。答题逻辑不受登录状态影响。
+  </div>
+</div>
+<script src="account.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>课程助手 · 设置</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 26px 18px 60px;
+      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0f1319; color: #e2e7ee; font-size: 13px; line-height: 1.7;
+    }
+    .page { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+    .head { display: flex; align-items: center; gap: 10px; }
+    .head h1 { margin: 0; }
+    .head .sp { flex: 1; }
+    .head button { padding: 6px 12px; }
+    .lead { color: #8b95a5; font-size: 12.5px; margin: 0 0 22px; }
+    .card {
+      background: #161b23; border: 1px solid #232b37; border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 13.5px; margin: 0 0 12px; font-weight: 600; color: #cfd8e5;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h2 .n {
+      width: 19px; height: 19px; border-radius: 6px; background: #1d3b2d; color: #4ade80;
+      display: grid; place-items: center; font-size: 11px; flex: none;
+    }
+    .field { display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .field > label { color: #a9b4c4; font-size: 12.5px; }
+    .field .hint { color: #6f7b8c; font-size: 11.5px; margin-top: 3px; line-height: 1.5; }
+    input[type=text], input[type=password], input[type=number], select, textarea {
+      width: 100%; padding: 7px 9px; border-radius: 8px; background: #0e1319;
+      border: 1px solid #2a3340; color: #e2e7ee; font-size: 12.5px; outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #17835a; }
+    textarea { resize: vertical; min-height: 62px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .inline > * { flex: 1; }
+    .inline > .no { flex: none; }
+    button {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid #2f3949; background: #1e2632;
+      color: #dbe2ec; cursor: pointer; font-size: 12.5px; white-space: nowrap;
+    }
+    button:hover { background: #27313f; }
+    button.primary { background: #10603f; border-color: #17835a; color: #c9f7e0; }
+    button.primary:hover { background: #12805a; }
+    .bar { display: flex; gap: 9px; align-items: center; margin-top: 16px; }
+    .msg { font-size: 12px; }
+    .msg.ok { color: #4ade80; }
+    .msg.err { color: #f87171; }
+    .msg.wait { color: #fbbf24; }
+    a { color: #4ade80; text-decoration: none; border-bottom: 1px dashed #2f6b4b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tag {
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px;
+      background: #1d3b2d; color: #4ade80; border: 1px solid #235c40;
+    }
+    .note {
+      background: #12181f; border-left: 3px solid #2a3340; border-radius: 0 8px 8px 0;
+      padding: 9px 12px; color: #8b95a5; font-size: 12px; margin-top: 6px;
+    }
+    .sw { display: flex; align-items: center; gap: 7px; color: #a9b4c4; font-size: 12.5px; cursor: pointer; }
+    input[type=checkbox] { accent-color: #10b981; width: 14px; height: 14px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <h1>课程助手 · 设置</h1>
+    <span class="sp"></span>
+    <button id="btnAccount">个人主页</button>
+    <button id="btnOpenPanel">打开页面面板</button>
+  </div>
+  <p class="lead">已预置豆包、DeepSeek、通义千问、Kimi、智谱、硅基流动、腾讯混元、OpenAI 等常见服务商，选中后自动填好 Base URL 和默认模型，也可以接任意 OpenAI 兼容接口。</p>
+
+  <!-- 1. 接口 -->
+  <div class="card">
+    <h2><span class="n">1</span>大模型接口</h2>
+
+    <div id="manualBox">
+    <div class="field">
+      <label>服务商</label>
+      <div>
+        <select id="provider">
+          <option value="doubao">豆包（火山方舟）</option>
+          <option value="deepseek">DeepSeek（深度求索）</option>
+          <option value="qwen">通义千问（阿里云百炼）</option>
+          <option value="kimi">Kimi（月之暗面）</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="siliconflow">硅基流动 SiliconFlow</option>
+          <option value="hunyuan">腾讯混元</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>API Key</label>
+      <div>
+        <div class="inline">
+          <input type="password" id="apiKey" placeholder="粘贴服务商的 API Key" autocomplete="off">
+          <button class="no" id="toggleKey">显示</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Base URL</label>
+      <div>
+        <input type="text" id="apiBase" placeholder="https://ark.cn-beijing.volces.com/api/v3">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>模型 ID</label>
+      <div>
+        <div class="inline">
+          <input type="text" id="apiModel" placeholder="doubao-seed-2-2-turbo-261215">
+          <button class="no" id="btnModelList">常见型号</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field" style="grid-template-columns:96px 1fr">
+        <label>温度</label>
+        <div><input type="number" id="temperature" min="0" max="2" step="0.1"></div>
+      </div>
+      <div class="field" style="grid-template-columns:96px 1fr">
+        <label>超时(ms)</label>
+        <div><input type="number" id="timeout" min="5000" max="120000" step="1000"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>JSON 模式</label>
+      <div>
+        <select id="jsonMode">
+          <option value="auto">自动（推荐：先试 JSON，不支持则降级）</option>
+          <option value="on">强制开启</option>
+          <option value="off">关闭（纯文本解析）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>思考模式</label>
+      <div>
+        <select id="thinkingMode">
+          <option value="auto">自动（推荐：由模型自行决定要不要深度思考）</option>
+          <option value="on">强制开启（更准、更慢）</option>
+          <option value="off">关闭（最快，简单题够用）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>课程提示</label>
+      <div>
+        <textarea id="courseHint" placeholder="例如：这是《马克思主义基本原理》的网课，题目偏教材原文"></textarea>
+      </div>
+    </div>
+    </div>
+
+    <div class="bar">
+      <button class="primary" id="btnTest">测试连接</button>
+      <span class="msg" id="testMsg"></span>
+    </div>
+  </div>
+
+  <!-- 2. 视觉兜底 -->
+  <div class="card">
+    <h2><span class="n">2</span>视觉兜底（可选，对付字体加密 / 乱码题）</h2>
+    <label class="sw" style="margin-bottom:10px">
+      <input type="checkbox" id="visionEnabled">文本模型置信度低于阈值时，自动截图让视觉模型再看一遍
+    </label>
+    <div class="row2">
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>视觉服务商</label>
+        <div>
+          <select id="visionProvider">
+            <option value="deepseek">DeepSeek（深度求索）</option>
+            <option value="qwen">通义千问 VL（阿里云百炼）</option>
+            <option value="doubao">豆包视觉（火山方舟）</option>
+            <option value="openai">OpenAI</option>
+            <option value="custom">自定义（OpenAI 兼容）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>视觉模型</label>
+        <div>
+          <div class="inline">
+            <input type="text" id="visionModel" placeholder="deepseek-flash">
+            <button class="no" id="btnVisionModelList">常见型号</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>视觉 Base URL</label>
+      <div><input type="text" id="visionBase" placeholder="https://api.deepseek.com/v1"></div>
+    </div>
+    <div class="field">
+      <label>视觉 API Key</label>
+      <div>
+        <div class="inline">
+          <input type="password" id="visionApiKey" placeholder="粘贴视觉模型的 Key（留空且与文本同一服务商时自动复用上面的 Key）" autocomplete="off">
+          <button class="no" id="toggleVisionKey">显示</button>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      纯文本模型读到的题干乱码（例如超星自定义字体加密）或置信度低于上面的阈值时，插件会把当前标签页截图按题目位置裁剪，再发给这里的视觉模型重新作答；视觉答案照常参与置信度阈值与自动交卷判断。关闭本项则保持原来「低置信度只记日志」的行为。
+    </div>
+  </div>
+
+  <!-- 3. 视频 -->
+  <div class="card">
+    <h2><span class="n">3</span>视频</h2>
+    <div class="checks">
+      <label class="sw"><input type="checkbox" id="v_autoplay">自动播放</label>
+      <label class="sw"><input type="checkbox" id="v_mute">静音</label>
+      <label class="sw"><input type="checkbox" id="v_dismissDialog">自动关闭弹窗</label>
+      <label class="sw"><input type="checkbox" id="v_autoNext">播完自动下一节</label>
+    </div>
+    <div class="field" style="margin-top:12px;grid-template-columns:96px 1fr">
+      <label>倍速</label>
+      <div>
+        <input type="number" id="v_rate" min="0.5" max="16" step="0.25" style="max-width:110px">
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 答题 -->
+  <div class="card">
+    <h2><span class="n">4</span>答题</h2>
+    <div class="checks">
+      <label class="sw"><input type="checkbox" id="q_autoAnswer">自动答题</label>
+      <label class="sw"><input type="checkbox" id="q_autoNext">自动翻到下一题</label>
+      <label class="sw"><input type="checkbox" id="q_autoSubmit">自动交卷</label>
+      <label class="sw"><input type="checkbox" id="q_retryMulti">多选只给 1 个答案时追问一次</label>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>置信度阈值</label>
+        <div><input type="number" id="q_minConfidence" min="0" max="1" step="0.05"></div>
+      </div>
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>交卷倒计时(秒)</label>
+        <div><input type="number" id="q_submitCountdown" min="0" max="120" step="1"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>每题间隔(ms)</label>
+        <div><input type="number" id="q_thinkDelay" min="0" max="8000" step="100"></div>
+      </div>
+      <div class="field" style="grid-template-columns:110px 1fr">
+        <label>点击间隔(ms)</label>
+        <div><input type="number" id="q_clickDelay" min="0" max="3000" step="50"></div>
+      </div>
+    </div>
+    <div class="note">
+      置信度低于阈值时只写日志、不点选项（开了「视觉兜底」会先让视觉模型重看一遍），留给你人工判断。自动交卷前会走倒计时，按 <span class="tag">Alt + S</span> 或面板「停止」可撤销。
+      多选题会先按题型关键词识别（题干里没有时看题目附近的“多选题”标签），勾完会回读一遍真实选中状态，不一致会强制重填；模型只给 1 个答案时会自动追问一次要全部正确项。
+    </div>
+  </div>
+
+  <!-- 5. 生效范围 -->
+  <div class="card">
+    <h2><span class="n">5</span>生效范围</h2>
+    <div class="field">
+      <label>启用策略</label>
+      <div>
+        <select id="siteMode">
+          <option value="adaptive">自适应（只在本页有视频或题目时启用，推荐）</option>
+          <option value="always">所有网页都启用</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>禁用站点</label>
+      <div>
+        <textarea id="blockedSites" placeholder="每行一个域名，例如&#10;mail.google.com&#10;bank.example.com"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="primary" id="btnSave">保存设置</button>
+    <button id="btnReset">恢复默认</button>
+    <span class="msg" id="saveMsg"></span>
+  </div>
+
+  <div class="note" style="margin-top:18px">
+    快捷键：<span class="tag">Alt + A</span> 开始自动答题　<span class="tag">Alt + S</span> 停止　<span class="tag">Alt + Q</span> 打开面板
+  </div>
+</div>
+<script src="options.js"></script>
+</body>
+</html>

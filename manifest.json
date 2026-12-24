@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "课程助手",
+  "version": "1.5.1",
+  "description": "Auto-play, mute and speed up online course videos, detect in-video quizzes and chapter tests, answer them with your own AI key (Doubao, DeepSeek, Qwen, Kimi, Zhipu, OpenAI...) and submit automatically. Draggable in-page panel with one-click restart and a profile page.",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "课程助手",
+    "default_popup": "pages/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "pages/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle",
+      "js": [
+        "content/shared.js",
+        "content/vendor/font-libs.js",
+        "content/font-decrypt.js",
+        "content/dom.js",
+        "content/video.js",
+        "content/quiz.js",
+        "content/ui.js",
+        "content/main.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/*",
+        "assets/ocs-font-table.json"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
